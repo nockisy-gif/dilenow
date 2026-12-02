@@ -475,3 +475,76 @@ a.sc-card.live:hover { border-color: #ff6f8c; }
     .zb-arrow { display: none; }
     .zb-more { display: none; }
 }
+
+/* ==========================================================================
+   ID игрока с копированием (профиль, админка)
+   ========================================================================== */
+.pid-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+.pid-hint { font-size: 12px; }
+.pid-chip {
+    display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 10px; border-radius: 10px;
+    cursor: pointer; color: var(--text); font: inherit; background: var(--surface-strong); border: 1px solid var(--border-strong);
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.pid-chip small { font: 800 10px 'Inter', sans-serif; letter-spacing: 1.5px; color: var(--muted); }
+.pid-chip code {
+    font: 700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--cyan);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: all; user-select: all;
+}
+.pid-chip:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(34, 227, 255, .35); }
+.pid-chip.copied { border-color: var(--green); background: rgba(46, 229, 157, .15); }
+
+/* ==========================================================================
+   Карточка «Публикаций» на главной ведёт в ленту
+   ========================================================================== */
+.stat-link { cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.stat-link:hover { transform: translateY(-2px); border-color: var(--cyan); box-shadow: 0 0 22px rgba(34, 227, 255, .3); }
+.stat-link:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ==========================================================================
+   ЛЕНТА
+   ========================================================================== */
+.feed-wrap { max-width: 640px; margin: 0 auto; }
+.feed-top { margin-bottom: 16px; }
+.feed-top .hint { margin: 6px 0 12px; }
+.feed-card {
+    margin-bottom: 16px; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(14, 10, 29, .96), rgba(26, 17, 56, .96)); box-shadow: var(--shadow);
+}
+.feed-card.fresh { border-color: var(--cyan); animation: feedIn .6s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes feedIn { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+.feed-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.feed-ava {
+    flex: 0 0 auto; width: 42px; height: 42px; padding: 0; overflow: hidden; cursor: pointer; border-radius: 12px;
+    border: 2px solid var(--border-strong); background: var(--bg-soft);
+}
+.feed-ava img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.feed-ph { display: grid; place-items: center; width: 100%; height: 100%; font: 900 18px 'Orbitron', sans-serif; color: #fff; background: var(--grad); }
+.feed-who { min-width: 0; flex: 1; }
+.feed-who b { display: block; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-who small { color: var(--muted); }
+.feed-kind { flex: 0 0 auto; padding: 3px 9px; border-radius: 99px; font: 700 11px 'Inter', sans-serif; color: var(--muted); background: var(--surface-strong); border: 1px solid var(--border); }
+.feed-media { position: relative; display: flex; justify-content: center; max-height: 70vh; cursor: pointer; background: #000; }
+.feed-media img, .feed-media video { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #000; }
+.feed-media video { min-height: 220px; }
+.feed-media:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.feed-play {
+    position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border-radius: 50%; font-size: 24px; color: #fff; pointer-events: none; background: rgba(0, 0, 0, .55); border: 2px solid rgba(255, 255, 255, .7);
+}
+.feed-desc { padding: 12px 14px 0; overflow-wrap: anywhere; }
+.feed-actions { display: flex; align-items: center; gap: 8px; padding: 12px 14px 14px; }
+.feed-actions button {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    font: 700 13px 'Inter', sans-serif; color: var(--text); background: var(--surface-strong); border: 1px solid var(--border-strong);
+}
+.feed-actions button:hover { border-color: var(--cyan); }
+.feed-actions .feed-like i { font-style: normal; }
+.feed-actions .feed-like.on { color: var(--pink); border-color: var(--pink); }
+.feed-actions .feed-del { margin-left: auto; padding: 8px 12px; }
+.feed-empty { padding: 28px 12px; text-align: center; }
+.feed-more { margin: 8px 0 24px; text-align: center; }
+@media (max-width: 600px) {
+    .feed-wrap { max-width: none; }
+    .feed-kind { display: none; }
+}

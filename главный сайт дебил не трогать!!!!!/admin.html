@@ -9,6 +9,12 @@
     <link rel="stylesheet" href="fx.css">
     <link rel="stylesheet" href="extras.css">
     <link rel="stylesheet" href="premium.css">
+    <style>
+        .pid-input { display: flex; gap: 8px; align-items: stretch; }
+        .pid-input input { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+        .pid-input .btn { flex: 0 0 auto; white-space: nowrap; }
+        #coin-status .pid-chip { margin-right: 8px; }
+    </style>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -64,7 +70,12 @@
             <div class="card" data-tab="players">
                 <h3>🪙 Монеты <span class="accent">игроков</span></h3>
                 <p class="muted hint">Монеты за матчи начисляются автоматически при одобрении отчёта (+10 победа, +2 хедшот, +5/+10/+15 за матчи «в плюсе», +10 эйс). Здесь можно выдать их вручную или включить игроку безлимитный баланс — например, себе, чтобы тестировать магазин.</p>
-                <input type="text" id="coin-player" placeholder="Юзернейм игрока (@username)">
+                <p class="muted hint"><b>Пополнение по ID.</b> Вставь ID игрока — тот, что он скопировал у себя в профиле и прислал через бота. Подойдёт и то, что прислал бот целиком («ID: name»), и @юзернейм, и ник, и длинный UID. Нажми «📋 Вставить» — ID возьмётся из буфера, и сразу покажется, чей это профиль и сколько у него монет.</p>
+                <div class="pid-input">
+                    <input type="text" id="coin-player" list="coin-players-dl" placeholder="ID игрока (например: dilenow)" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <button class="btn btn-ghost btn-sm" id="btn-coin-paste" type="button">📋 Вставить</button>
+                </div>
+                <datalist id="coin-players-dl"></datalist>
                 <input type="number" id="coin-amount" placeholder="Сколько монет" min="1" inputmode="numeric">
                 <div class="re-btns">
                     <button class="btn btn-green btn-sm" id="btn-coin-add">＋ Начислить</button>
@@ -74,7 +85,7 @@
                     <button class="btn btn-ghost btn-sm" id="btn-coin-check">Проверить баланс</button>
                     <button class="btn btn-sm" id="btn-coin-inf">♾ Безлимит вкл/выкл</button>
                 </div>
-                <p class="muted" id="coin-status" style="margin-top:10px"></p>
+                <div class="muted" id="coin-status" style="margin-top:10px"></div>
             </div>
 
             <div class="card" data-tab="settings">

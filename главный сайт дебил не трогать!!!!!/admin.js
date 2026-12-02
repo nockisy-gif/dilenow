@@ -548,18 +548,75 @@ $('bans-admin').addEventListener('click', async e => {
 
 
 // ---------- монеты игроков вручную ----------
+// ID игрока = его юзернейм без @ (так игрок записан на сайте). Игрок копирует его в своём профиле и присылает через бота.
+const PID_WORDS = new Set(['id', 'ид', 'айди', 'uid', 'игрока', 'игрок', 'player', 'user', 'username', 'юзернейм', 'ник', 'никнейм']);
+// из того, что прислал бот или вставил админ («ID: Name», «@name», `name`, длинный UID), достаём варианты ID
+function pidCandidates(raw) {
+    const tokens = String(raw || '').split(/[^\p{L}\p{N}_]+/u).filter(Boolean).slice(0, 8);
+    const words = t => PID_WORDS.has(t.toLowerCase());
+    return [...new Set([...tokens.filter(t => !words(t)), ...tokens.filter(words)])];
+}
+async function findPlayerById(raw) {
+    const col = db.collection('players');
+    for (const t of pidCandidates(raw)) {
+        const d = await col.doc(t.toLowerCase()).get();
+        if (d.exists) return d;
+        if (t.length >= 20) { const q = await col.where('uid', '==', t).limit(1).get(); if (!q.empty) return q.docs[0]; }   // длинный Firebase UID
+    }
+    return findPlayerDoc(String(raw || '').replace(/^\s*(id|ид|айди)\s*[:#№-]?\s*/i, ''));                              // ник с пробелами
+}
 async function coinTarget() {
-    const id = $('coin-player').value.trim().replace('@', '').toLowerCase();
-    if (!id) throw new Error('Укажи юзернейм игрока');
-    const ref = db.collection('players').doc(id), snap = await ref.get();
-    if (!snap.exists) throw new Error('Игрок не найден');
-    return { id, ref, d: snap.data() };
+    const raw = $('coin-player').value.trim();
+    if (!raw) throw new Error('Укажи ID игрока');
+    const snap = await findPlayerById(raw);
+    if (!snap) throw new Error('Игрок с таким ID не найден');
+    $('coin-player').value = snap.id;                                  // показываем настоящий ID
+    return { id: snap.id, ref: snap.ref, d: snap.data() };
 }
 const coinLine = d => (d.unlimited ? '♾ безлимит' : (Number(d.coins) || 0) + ' 🪙') + ' · ' + (Number(d.candies) || 0) + ' 🍬 · покупок: ' + ((d.inventory || []).length);
+const idChip = id => `<button type="button" class="pid-chip" data-copy="${esc(id)}" title="Нажми, чтобы скопировать ID"><small>ID</small><code>${esc(id)}</code><span aria-hidden="true">📋</span></button>`;
 async function coinAction(fn) {
-    try { const t = await coinTarget(); const msg = await fn(t); toast(msg, 'success'); const d = (await t.ref.get()).data(); $('coin-status').textContent = '@' + t.id + ': ' + coinLine(d); }
+    try {
+        const t = await coinTarget(); const msg = await fn(t); toast(msg, 'success');
+        const d = (await t.ref.get()).data();
+        $('coin-status').innerHTML = idChip(t.id) + '<b>' + esc(d.displayName || t.id) + '</b> ' + esc(d.username || '') + ' — ' + esc(coinLine(d));
+    }
     catch (e) { toast(e.message, 'error'); }
 }
+// копирование ID одним нажатием (то же, что на сайте)
+async function copyPlain(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove(); return ok;
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    e.preventDefault();
+    const ok = await copyPlain(b.dataset.copy);
+    toast(ok ? 'ID скопирован: ' + b.dataset.copy : 'Не удалось скопировать — выдели ID и скопируй вручную', ok ? 'success' : 'error');
+    if (ok) { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1200); }
+});
+// «Вставить»: берём текст из буфера и сразу показываем, чей это профиль
+$('btn-coin-paste').addEventListener('click', async () => {
+    let txt = '';
+    try { txt = await navigator.clipboard.readText(); } catch (e) {}
+    if (!txt) { $('coin-player').focus(); return toast('Браузер не дал прочитать буфер — вставь ID в поле вручную (долгое нажатие → «Вставить»)', 'error'); }
+    $('coin-player').value = txt.trim().slice(0, 300);
+    $('btn-coin-check').click();
+});
+$('coin-player').addEventListener('paste', () => setTimeout(() => $('btn-coin-check').click(), 0));
+// подсказки: при вводе ника или ID выпадает список игроков (грузим один раз, когда админ ткнул в поле)
+let coinDlLoaded = false;
+$('coin-player').addEventListener('focus', async () => {
+    if (coinDlLoaded) return; coinDlLoaded = true;
+    try {
+        const s = await db.collection('players').get();
+        $('coin-players-dl').innerHTML = s.docs.map(d => `<option value="${esc(d.id)}">${esc(d.data().displayName || '')}</option>`).join('');
+    } catch (e) { coinDlLoaded = false; }
+});
 function coinAmount() { const n = Math.floor(Number($('coin-amount').value)); if (!(n > 0)) throw new Error('Укажи количество монет'); return n; }
 $('btn-coin-add').addEventListener('click', () => coinAction(async t => { const n = coinAmount(); await t.ref.update({ coins: firebase.firestore.FieldValue.increment(n) }); return `Начислено ${n} монет`; }));
 $('btn-coin-sub').addEventListener('click', () => coinAction(async t => {
