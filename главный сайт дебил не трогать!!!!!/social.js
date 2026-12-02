@@ -159,7 +159,33 @@ function onMeChanged() {
 function onPlayersChanged() {
     if (viewUserId) renderUserPage();
     if ($('page-search').classList.contains('active')) renderSearch();
+    if (typeof feedPlayersChanged === 'function') feedPlayersChanged();
 }
+
+// ---------------- ID игрока: показываем и копируем одним нажатием ----------------
+// ID игрока = его юзернейм без @ (так он хранится на сайте). Его же админ вводит для пополнения монет.
+function idChip(id) {
+    return `<button type="button" class="pid-chip" data-copy="${esc(id)}" title="Нажми, чтобы скопировать ID"><small>ID</small><code>${esc(id)}</code><span aria-hidden="true">📋</span></button>`;
+}
+function copyText(text) {
+    const old = () => new Promise(res => {                          // запасной способ: старые браузеры и страницы без https
+        const t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        t.remove(); res(ok);
+    });
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, old);
+    return old();
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    e.preventDefault();
+    const ok = await copyText(b.dataset.copy);
+    toast(ok ? `ID скопирован: ${b.dataset.copy}` : 'Не удалось скопировать — выдели ID и скопируй вручную', ok ? 'success' : 'error');
+    if (ok) { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1200); }
+});
 
 // ---------------- мой профиль ----------------
 function renderProfile() {
@@ -183,6 +209,7 @@ function renderProfile() {
     wrap.innerHTML = avatarBox(me.avatarUrl, tierFor(me), 'avatar-square', true, me);
     $('my-profile-display-name').textContent = me.displayName || me.username;
     $('my-profile-username').textContent = me.username || '';
+    $('my-player-id').innerHTML = idChip(me.id) + '<span class="muted pid-hint">Твой ID — отправь его, чтобы пополнить монеты</span>';
     $('my-streak').innerHTML = streakBadge(me.streak);
     $('my-stat-elo').textContent = me.elo ?? 0;
     $('my-stat-followers').textContent = followers.length;
@@ -528,6 +555,7 @@ function renderUserPage() {
             <div style="min-width:0">
                 <h2>${esc(p.displayName || p.username)}${streakBadge(p.streak)}</h2>
                 <div class="accent" style="font-weight:700">${esc(p.username || '')}</div>
+                <div class="pid-row">${idChip(p.id)}</div>
                 <div class="user-counts">
                     <span><b>${userCounts ? userCounts.followers : '…'}</b> подписчиков</span>
                     <span><b>${userCounts ? userCounts.following : '…'}</b> подписок</span>

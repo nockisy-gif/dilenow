@@ -72,6 +72,7 @@
 
         <nav class="desktop-nav hide-mobile">
             <button class="nav-btn active" data-page="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span class="nl">Главная</span></button>
+            <button class="nav-btn" data-page="feed"><svg class="ni" aria-hidden="true"><use href="#i-film"/></svg><span class="nl">Лента</span></button>
             <button class="nav-btn" data-page="alltime"><svg class="ni" aria-hidden="true"><use href="#i-crown"/></svg><span class="nl">За всё время</span></button>
             <button class="nav-btn" data-page="month"><svg class="ni" aria-hidden="true"><use href="#i-cal"/></svg><span class="nl">За месяц</span></button>
             <button class="nav-btn" data-page="search"><svg class="ni" aria-hidden="true"><use href="#i-search"/></svg><span class="nl">Поиск игроков</span></button>
@@ -111,6 +112,7 @@
     <!-- МОБИЛЬНОЕ МЕНЮ -->
     <div class="mobile-menu" id="mobile-menu">
         <button class="nav-btn" data-page="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span class="nl">Главная</span></button>
+        <button class="nav-btn" data-page="feed"><svg class="ni" aria-hidden="true"><use href="#i-film"/></svg><span class="nl">Лента</span></button>
         <button class="nav-btn" data-page="alltime"><svg class="ni" aria-hidden="true"><use href="#i-crown"/></svg><span class="nl">За всё время</span></button>
         <button class="nav-btn" data-page="month"><svg class="ni" aria-hidden="true"><use href="#i-cal"/></svg><span class="nl">За месяц</span></button>
         <button class="nav-btn" data-page="search"><svg class="ni" aria-hidden="true"><use href="#i-search"/></svg><span class="nl">Поиск игроков</span></button>
@@ -191,7 +193,7 @@
 
             <div class="stat-grid">
                 <div class="stat-card"><span class="ff-ico"><svg class="ni" aria-hidden="true"><use href="#i-users"/></svg></span><div><div class="num" id="stat-players">0</div><div class="lbl">Игроков</div></div></div>
-                <div class="stat-card"><span class="ff-ico c2"><svg class="ni" aria-hidden="true"><use href="#i-film"/></svg></span><div><div class="num" id="stat-videos">0</div><div class="lbl">Публикаций</div></div></div>
+                <div class="stat-card stat-link" data-page="feed" role="link" tabindex="0" title="Открыть ленту"><span class="ff-ico c2"><svg class="ni" aria-hidden="true"><use href="#i-film"/></svg></span><div><div class="num" id="stat-videos">0</div><div class="lbl">Публикаций</div></div></div>
                 <div class="stat-card"><span class="ff-ico c3"><svg class="ni" aria-hidden="true"><use href="#i-guild"/></svg></span><div><div class="num" id="ff-stat-guilds">0</div><div class="lbl">Гильдий</div></div></div>
                 <div class="stat-card"><span class="ff-ico c4"><svg class="ni" aria-hidden="true"><use href="#i-ban"/></svg></span><div><div class="num" id="stat-bans">0</div><div class="lbl">В бан-листе</div></div></div>
             </div>
@@ -282,6 +284,18 @@
         </section>
 
         <!-- ПОИСК ИГРОКОВ -->
+        <section id="page-feed" class="page">
+            <div class="feed-wrap">
+                <div class="card feed-top">
+                    <h3>🎞 <span class="accent">Лента</span></h3>
+                    <p class="muted hint">Все видео и фото игроков. Новые публикации появляются здесь сразу — страницу обновлять не нужно. Нажми на ролик, чтобы открыть его на весь экран.</p>
+                    <button class="btn btn-sm btn-ghost" data-page="profile">📤 Опубликовать своё</button>
+                </div>
+                <div id="feed-list"><p class="muted feed-empty">Загрузка ленты…</p></div>
+                <div class="feed-more"><button class="btn btn-ghost" id="feed-more" hidden>Показать ещё</button></div>
+            </div>
+        </section>
+
         <section id="page-search" class="page">
             <div class="card">
                 <h3>🔎 Поиск <span class="accent">игроков</span></h3>
@@ -329,6 +343,7 @@
                     <div style="min-width:0">
                         <h2 id="my-profile-display-name">-</h2>
                         <p id="my-profile-username" class="accent" style="font-weight:700">@username</p>
+                        <div id="my-player-id" class="pid-row"></div>
                         <span id="my-streak"></span>
                         <label class="upload-chip">
                             📷 Сменить аватар
@@ -542,6 +557,7 @@
     <script src="app.js"></script>
     <script src="social.js"></script>
     <script src="extras.js"></script>
+    <script src="feed.js"></script>
     <script src="zaruby.js"></script>
     <script src="halloween.js"></script>
     <script src="fx.js"></script>
